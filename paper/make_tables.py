@@ -207,7 +207,9 @@ def real_train_table():
             [r"\bottomrule", r"\end{tabular}"]
     open(os.path.join(OUT, "tab_train_e8.tex"), "w").write("\n".join(lines) + "\n")
     rows = read_jsonl("results/real_E8_peptides.jsonl")
-    depths, body = depth_block(rows, "peptides_func", "Peptides-func (average precision, one seed)", 4, ci=False)
+    n_seeds = len({r["seed"] for r in rows})
+    title = "Peptides-func (average precision, " + ("one seed)" if n_seeds == 1 else f"{n_seeds} seeds)")
+    depths, body = depth_block(rows, "peptides_func", title, 4, ci=n_seeds > 1)
     lines = [r"\begin{tabular}{l" + "c" * len(depths) + "}", r"\toprule",
              "model & " + " & ".join(f"$K={d}$" for d in depths) + r"\\", r"\midrule"] + body + \
             [r"\bottomrule", r"\end{tabular}"]

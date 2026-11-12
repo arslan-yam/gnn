@@ -1,0 +1,26 @@
+[     4.4s] kappa(t0 + t1) = {0: 1.3014737812777337, 5: 1.301219970512177, 20: 1.3004734153976827}
+[    12.0s] shift=0    none     alpha=0    eta/w=-: n_obs    5.8, unresolved 0.000, diverged 0/5, ARI minp t0/5/20 0.921/0.935/0.988, ARI(obs, labels) 0.922
+[    19.0s] shift=0    orth     alpha=0    eta/w=-: n_obs    5.0, unresolved 0.000, diverged 0/5, ARI minp t0/5/20 0.935/0.935/0.959, ARI(obs, labels) 0.936
+[    27.0s] shift=0    free     alpha=0    eta/w=0.03: n_obs   94.4, unresolved 0.010, diverged 0/5, ARI minp t0/5/20 0.300/0.299/0.287, ARI(obs, labels) 0.300
+[    35.3s] shift=0    free     alpha=0    eta/w=0.1: n_obs  117.8, unresolved 0.006, diverged 0/5, ARI minp t0/5/20 0.299/0.288/0.572, ARI(obs, labels) 0.299
+[    41.5s] shift=0    free     alpha=0    eta/w=0.3: n_obs   77.2, unresolved 0.019, diverged 4/5, ARI minp t0/5/20 0.302/0.384/0.608, ARI(obs, labels) 0.303
+[    47.9s] shift=0    free_sn  alpha=0    eta/w=0.03: n_obs  541.6, unresolved 0.070, diverged 0/5, ARI minp t0/5/20 0.005/0.005/0.005, ARI(obs, labels) 0.005
+[    53.8s] shift=0    free_sn  alpha=0    eta/w=0.1: n_obs  524.2, unresolved 0.102, diverged 0/5, ARI minp t0/5/20 0.005/0.005/0.003, ARI(obs, labels) 0.005
+[    60.3s] shift=0    free_sn  alpha=0    eta/w=0.3: n_obs  448.4, unresolved 0.040, diverged 0/5, ARI minp t0/5/20 0.001/0.001/0.200, ARI(obs, labels) 0.001
+[    67.3s] shift=0    lazy     alpha=0.25 eta/w=-: n_obs    7.8, unresolved 0.005, diverged 0/5, ARI minp t0/5/20 0.907/0.907/0.911, ARI(obs, labels) 0.907
+[    74.9s] shift=0    lazy     alpha=0.5  eta/w=-: n_obs    6.6, unresolved 0.000, diverged 0/5, ARI minp t0/5/20 0.915/0.917/0.929, ARI(obs, labels) 0.916
+[    83.5s] shift=0    res      alpha=0    eta/w=0.05: n_obs   29.8, unresolved 0.000, diverged 0/5, ARI minp t0/5/20 0.530/0.531/0.660, ARI(obs, labels) 0.531
+[    87.4s] shift=0    res      alpha=0    eta/w=0.2: n_obs   29.8, unresolved 0.000, diverged 5/5, ARI minp t0/5/20 0.533/0.591/0.995, ARI(obs, labels) 0.533
+[    94.3s] shift=1.5  none     alpha=0    eta/w=-: n_obs   11.6, unresolved 0.077, diverged 0/5, ARI minp t0/5/20 0.000/0.759/0.806, ARI(obs, labels) 0.842
+[   101.6s] shift=1.5  orth     alpha=0    eta/w=-: n_obs    4.0, unresolved 0.000, diverged 0/5, ARI minp t0/5/20 0.000/0.886/0.995, ARI(obs, labels) 0.774
+[   109.5s] shift=1.5  free     alpha=0    eta/w=0.03: n_obs  208.0, unresolved 0.023, diverged 0/5, ARI minp t0/5/20 0.000/0.233/0.228, ARI(obs, labels) 0.229
+[   118.3s] shift=1.5  free     alpha=0    eta/w=0.1: n_obs  219.8, unresolved 0.051, diverged 0/5, ARI minp t0/5/20 0.000/0.227/0.367, ARI(obs, labels) 0.227
+[   124.4s] shift=1.5  free     alpha=0    eta/w=0.3: n_obs  220.0, unresolved 0.052, diverged 4/5, ARI minp t0/5/20 0.000/0.267/0.495, ARI(obs, labels) 0.229
+[   130.7s] shift=1.5  free_sn  alpha=0    eta/w=0.03: n_obs  577.0, unresolved 0.105, diverged 0/5, ARI minp t0/5/20 0.000/0.001/0.001, ARI(obs, labels) 0.001
+[   137.7s] shift=1.5  free_sn  alpha=0    eta/w=0.1: n_obs  553.2, unresolved 0.128, diverged 0/5, ARI minp t0/5/20 0.000/0.002/0.001, ARI(obs, labels) 0.003
+[   144.1s] shift=1.5  free_sn  alpha=0    eta/w=0.3: n_obs  447.4, unresolved 0.054, diverged 0/5, ARI minp t0/5/20 0.200/0.001/0.201, ARI(obs, labels) 0.002
+[   151.9s] shift=1.5  lazy     alpha=0.25 eta/w=-: n_obs   57.0, unresolved 0.128, diverged 0/5, ARI minp t0/5/20 0.000/0.444/0.674, ARI(obs, labels) 0.782
+[   159.2s] shift=1.5  lazy     alpha=0.5  eta/w=-: n_obs   56.8, unresolved 0.098, diverged 0/5, ARI minp t0/5/20 0.000/0.562/0.714, ARI(obs, labels) 0.801
+[   167.4s] shift=1.5  res      alpha=0    eta/w=0.05: n_obs   18.4, unresolved 0.000, diverged 0/5, ARI minp t0/5/20 0.000/0.172/0.602, ARI(obs, labels) 0.506
+[   171.4s] shift=1.5  res      alpha=0    eta/w=0.2: n_obs   18.4, unresolved 0.000, diverged 5/5, ARI minp t0/5/20 0.000/0.573/0.976, ARI(obs, labels) 0.508
+[   171.5s] done

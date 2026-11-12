@@ -13,7 +13,7 @@ Modes (each writes results/real_E8_<mode>.jsonl, one JSON row per task, so an in
   time       per-epoch timings (writes nothing)
 Usage: python -m experiments.exp_real MODE        (env SMOKE=1: tiny settings, writes *_smoke.jsonl)
 Several workers can share the node and peptides task lists (on the M1 the CPU trains these sparse graphs about
-as fast as the GPU): env E8_DEVICE=cpu|mps, E8_THREADS=n; a worker runs a task only after creating its claim
+as fast as the GPU): env E8_DEVICE=cpu|mps|cuda (default: cuda, else mps, else cpu), E8_THREADS=n; a worker runs a task only after creating its claim
 file in results/real_E8_claims, which must be emptied before the workers start (scripts/run_E8.sh does this).
 """
 import glob
@@ -36,7 +36,8 @@ from gnnlimit.real_data import NODE_DATASETS, csr, load_node, load_peptides, sym
 
 warnings.filterwarnings("ignore", message=".*Sparse.*")
 SMOKE = os.environ.get("SMOKE") == "1"
-DEV = os.environ.get("E8_DEVICE") or ("mps" if torch.backends.mps.is_available() else "cpu")
+DEV = os.environ.get("E8_DEVICE") or ("cuda" if torch.cuda.is_available() else
+                                      "mps" if torch.backends.mps.is_available() else "cpu")
 if os.environ.get("E8_THREADS"):
     torch.set_num_threads(int(os.environ["E8_THREADS"]))
 HIDDEN, WD, CKPT_FROM = 64, 5e-4, 16
@@ -51,6 +52,8 @@ MAX_EPOCHS, PATIENCE = 150, 30
 PEP_MODELS = ["mlp", "gcn", "gcn_res", "gcnii", "gat_res", "gauss_const", "gauss_cool"]
 PEP_DEPTHS = [2, 8, 32]
 PEP_SEEDS = [0]  # GPU budget: ~6 s per attention layer-epoch, so one seed and 30 epochs (cosine schedule)
+if os.environ.get("E8_PEP_SEEDS"):  # reviewer check A: more seeds, e.g. E8_PEP_SEEDS=1,2
+    PEP_SEEDS = [int(s) for s in os.environ["E8_PEP_SEEDS"].split(",")]
 PEP_EPOCHS, PEP_BATCH, PEP_LR, PEP_DROPOUT = 30, 128, 1e-3, 0.1
 
 T1S, T_PRED, PROBE_DEPTHS = (0, 5, 20), 4000, (0, 16, 128, 1024, 4000)
@@ -92,6 +95,8 @@ def append_row(path, row):
 def sync():
     if DEV == "mps":
         torch.mps.synchronize()
+    elif DEV.startswith("cuda"):
+        torch.cuda.synchronize()
 
 
 def claim(mode, key):
