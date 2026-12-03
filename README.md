@@ -41,6 +41,9 @@ data/            data/README.md lists sources, sizes and SHA-256 of the real-gra
 | E6b/E7, dot product | `experiments.exp_train_qk` | Sec. 9 | `results/train_E6b_qk.json`, `longrange_E7_qk.json`, `results/qk_states/` |
 | E9, trained | `experiments.exp_learned trained` | Sec. 9 | `results/learned_trained.json` |
 | E8 | `experiments.exp_real predict / node / peptides / trained` | Sec. 8–9 | `results/real_E8_*.jsonl` |
+| B0, B1 (reviewer) | `experiments.exp_layerwise synthetic / train / analyze / summary` | Sec. 10 (Model scope) | `results/layerwise_*.json`, `layerwise_summary.{csv,md}`, `results/layerwise_states/` |
+| C0, C (reviewer) | `experiments.exp_value synthetic / train / analyze / summary` | Sec. 10 (Model scope) | `results/value_*.json`, `value_summary.{csv,md}`, `results/value_states/` |
+| A (reviewer) | `E8_PEP_SEEDS=1,2 experiments.exp_real peptides` | App. Table 9 | `results/real_E8_peptides.jsonl` |
 
 `experiments.exp_train` is the first version of the CSBM sweep (E6). It is kept because E6b imports its data generator.
 
@@ -73,6 +76,9 @@ sweeps and E8 resume after an interruption (`RESUME=1` for E6b and E7).
 
 The real-graph experiments need the three files in `data/README.md` in `data/raw/`. They are third-party data and are read
 only with `np.load(..., allow_pickle=False)` and `torch.load(..., weights_only=True)`.
+
+The reviewer checks A–C (Peptides seeds, layer-dependent scores, value map and residual) are described in
+`REVIEWER_EXPERIMENTS.md` and run by `scripts/run_reviewer.sh` (on the HSE Slurm cluster: `scripts/hpc/submit.sh`).
 
 `results/qk_states/` and `results/real_E8_states/` hold the trained networks that the `trained` analyses rerun. They are not
 tracked by git; the training drivers recreate them.

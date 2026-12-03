@@ -5,6 +5,9 @@ data/raw/
 results/real_E8_states/
 results/real_E8_claims/
 results/qk_states/
+results/layerwise_states/
+results/value_states/
+results/*_smoke*
 paper/*.aux
 paper/*.bbl
 paper/*.blg
@@ -18,3 +21,4 @@ theory/*.fls
 theory/*.log
 theory/*.out
 theory/*.toc
+logs/

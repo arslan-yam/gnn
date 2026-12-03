@@ -17,6 +17,14 @@ readout. Propagation layers:
   qk_cool       z <- Att(z) z,  alpha ~ exp((W_Q z_i)^T (W_K z_j) log(l + t0) / c): dot-product attention
                 with query/key maps shared by all layers (score x^T J y, J = W_Q^T W_K, Section 7),
                 W_Q = W_K = I at initialisation, c calibrated like the Gaussian models
+  qk_untied     qk_cool with its own W_Q^(l), W_K^(l) in every layer (all = I at initialisation); the loss gets
+                lam * sum_l (|W_Q^(l+1) - W_Q^(l)|_F^2 + |W_K^(l+1) - W_K^(l)|_F^2)       (opts: lam)
+  qk_val        qk_cool with a value map and/or a residual connection, W_V shared by all layers (opts: variant, alpha):
+                  orth       z <- Att(z) z W_V^T, W_V orthogonal (= I at initialisation)
+                  free       z <- Att(z) z W_V^T, W_V unconstrained (= I at initialisation)
+                  lazy       z <- (1 - alpha) z + alpha Att(z) z
+                  lazy_free  z <- (1 - alpha) z + alpha Att(z) z W_V^T, W_V unconstrained (= I at initialisation)
+                  res        z <- z + Att(z) z W_V^T, W_V unconstrained (= 0 at initialisation)
   mlp           K = 0
 A is the symmetrically normalised adjacency with self-loops (dense; ~10x faster than edge lists at
 this size). Attention models use edge lists.
@@ -31,7 +39,9 @@ import torch.nn.functional as F
 
 HID, T0_COOL = 16, 11.0
 GCNII_ALPHA, GCNII_LAMBDA, APPNP_ALPHA, GRAND_TAU = 0.1, 0.5, 0.1, 0.5
-ATTENTION_MODELS = {"gat", "gat_res", "grand", "gauss_const", "gauss_cool", "qk_cool"}
+QK_MODELS = {"qk_cool", "qk_untied", "qk_val"}
+ATTENTION_MODELS = {"gat", "gat_res", "grand", "gauss_const", "gauss_cool"} | QK_MODELS
+VALUE_VARIANTS = ("orth", "free", "lazy", "lazy_free", "res")
 
 
 class Graph:
@@ -63,17 +73,25 @@ def pairnorm(h, s=1.0):
 
 # second value of each model's specific hyperparameter (the first value is the module default)
 SPECIFIC_ALT = {"gcnii": 0.3, "appnp": 0.3, "grand": 0.1, "gcn_pairnorm": 10.0,
-                "gauss_const": 1 / 30, "gauss_cool": 1 / 30, "qk_cool": 1 / 30}
+                "gauss_const": 1 / 30, "gauss_cool": 1 / 30, "qk_cool": 1 / 30, "qk_untied": 1 / 30, "qk_val": 1 / 30}
+
+
+def _eye_linear():
+    lin = nn.Linear(HID, HID, bias=False)
+    nn.init.eye_(lin.weight)
+    return lin
 
 
 class Net(nn.Module):
-    def __init__(self, model, K, n_feat, n_cls, dropout, spec=None):
+    def __init__(self, model, K, n_feat, n_cls, dropout, spec=None, opts=None):
         """spec: model-specific hyperparameter (GCNII/APPNP alpha, GRAND tau, PairNorm scale,
-        Gaussian temperature-init multiplier); None = default."""
+        Gaussian temperature-init multiplier); None = default. opts: options of qk_untied (lam) and qk_val
+        (variant, alpha)."""
         super().__init__()
         self.model, self.K, self.p = model, K, dropout
+        self.opts = dict(opts or {})
         defaults = {"gcnii": GCNII_ALPHA, "appnp": APPNP_ALPHA, "grand": GRAND_TAU, "gcn_pairnorm": 1.0,
-                    "gauss_const": 1.0, "gauss_cool": 1.0, "qk_cool": 1.0}
+                    "gauss_const": 1.0, "gauss_cool": 1.0, "qk_cool": 1.0, "qk_untied": 1.0, "qk_val": 1.0}
         self.spec = defaults.get(model) if spec is None else spec
         self.inp = nn.Linear(n_feat, HID)
         self.out = nn.Linear(HID, n_cls)
@@ -95,20 +113,57 @@ class Net(nn.Module):
             nn.init.eye_(self.Wq.weight)
             nn.init.eye_(self.Wk.weight)
             self.logc = nn.Parameter(torch.tensor(0.0))
+        if model == "qk_untied":
+            self.Wq = nn.ModuleList([_eye_linear() for _ in range(max(K, 1))])
+            self.Wk = nn.ModuleList([_eye_linear() for _ in range(max(K, 1))])
+            self.logc = nn.Parameter(torch.tensor(0.0))
+        if model == "qk_val":
+            variant = self.opts.get("variant", "free")
+            if variant not in VALUE_VARIANTS:
+                raise ValueError(variant)
+            self.Wq, self.Wk = _eye_linear(), _eye_linear()
+            self.logc = nn.Parameter(torch.tensor(0.0))
+            if variant != "lazy":
+                self.Wv = nn.Linear(HID, HID, bias=False)
+                if variant == "res":
+                    nn.init.zeros_(self.Wv.weight)
+                else:
+                    nn.init.eye_(self.Wv.weight)
+                if variant == "orth":
+                    nn.utils.parametrizations.orthogonal(self.Wv)
 
-    def J(self):
-        """Score matrix of qk_cool: f(x, y) = x^T J y."""
+    def J(self, l=None):
+        """Score matrix of the dot-product models: f(x, y) = x^T J y (layer l for qk_untied; all layers if l is None)."""
+        if self.model == "qk_untied":
+            if l is None:
+                return torch.stack([q.weight.T @ k.weight for q, k in zip(self.Wq, self.Wk)])
+            return self.Wq[l].weight.T @ self.Wk[l].weight
         return self.Wq.weight.T @ self.Wk.weight
+
+    def qk(self, l):
+        if self.model == "qk_untied":
+            return self.Wq[l], self.Wk[l]
+        return self.Wq, self.Wk
+
+    def penalty(self):
+        """Drift penalty of qk_untied (0 for every other model)."""
+        lam = self.opts.get("lam", 0.0)
+        if self.model != "qk_untied" or lam == 0.0 or self.K < 2:
+            return None
+        s = sum(((self.Wq[l + 1].weight - self.Wq[l].weight) ** 2).sum() + ((self.Wk[l + 1].weight - self.Wk[l].weight) ** 2).sum()
+                for l in range(self.K - 1))
+        return lam * s
 
     @torch.no_grad()
     def calibrate(self, x, G):
         """Data-dependent temperature init for the Gaussian models: the median squared distance
         across (non-self) edges of the initial embedding gets weight e^{-1} at layer 0."""
-        if self.model not in ("gauss_const", "gauss_cool", "qk_cool"):
+        if self.model not in ("gauss_const", "gauss_cool") and self.model not in QK_MODELS:
             return
         z = self.inp(x)
-        if self.model == "qk_cool":  # |directed margin| m_ij = f(z_i, z_i) - f(z_i, z_j) instead of the squared distance
-            q, k = self.Wq(z), self.Wk(z)
+        if self.model in QK_MODELS:  # |directed margin| m_ij = f(z_i, z_i) - f(z_i, z_j) instead of the squared distance
+            Wq, Wk = self.qk(0)
+            q, k = Wq(z), Wk(z)
             d2 = (q[G.dst] * (k[G.dst] - k[G.src])).sum(1).abs()
         else:
             d2 = ((z[G.src] - z[G.dst]) ** 2).sum(1)
@@ -160,6 +215,22 @@ class Net(nn.Module):
                 q, k = self.Wq(h), self.Wk(h)
                 hs = h[G.src]
                 h = G.aggregate(G.seg_softmax((q[G.dst] * k[G.src]).sum(1) * invT), hs)
+            elif m in ("qk_untied", "qk_val"):
+                invT = math.log(l + T0_COOL) * torch.exp(-self.logc)
+                Wq, Wk = self.qk(l)
+                q, k = Wq(h), Wk(h)
+                agg = G.aggregate(G.seg_softmax((q[G.dst] * k[G.src]).sum(1) * invT), h[G.src])
+                v, a = self.opts.get("variant"), self.opts.get("alpha", 0.5)
+                if m == "qk_untied":
+                    h = agg
+                elif v in ("orth", "free"):
+                    h = self.Wv(agg)
+                elif v == "lazy":
+                    h = (1 - a) * h + a * agg
+                elif v == "lazy_free":
+                    h = (1 - a) * h + a * self.Wv(agg)
+                else:
+                    h = h + self.Wv(agg)
             elif m in ("gauss_const", "gauss_cool"):
                 if m == "gauss_const":
                     invT = torch.exp(-self.logT)
@@ -191,15 +262,21 @@ def snapshot(net, xt):
     net.eval()
     st = dict(z0=net.inp(xt).numpy().astype(np.float64), J=net.J().numpy().astype(np.float64),
               c=float(torch.exp(net.logc).item()), Wout=net.out.weight.numpy().copy(), bout=net.out.bias.numpy().copy())
+    if net.model == "qk_val":  # value map z -> z W_V^T; variant and alpha as in Net.opts
+        st["variant"] = np.array(net.opts["variant"])
+        st["alpha"] = float(net.opts.get("alpha", 0.5))
+        if hasattr(net, "Wv"):
+            st["WV"] = net.Wv.weight.numpy().astype(np.float64).copy()
     net.train(was)
     return st
 
 
-def fit(model, K, X, y, tr, va, te, G, lr, dropout, seed, wd=5e-4, max_epochs=300, patience=60, spec=None):
-    """Full-batch Adam; model selection on validation accuracy (eval mode). Returns a dict; for qk_cool the
-    entry "state" holds the snapshot of the selected network."""
+def fit(model, K, X, y, tr, va, te, G, lr, dropout, seed, wd=5e-4, max_epochs=300, patience=60, spec=None, opts=None):
+    """Full-batch Adam; model selection on validation accuracy (eval mode). Returns a dict; for the dot-product
+    models (QK_MODELS) the entry "state" holds the snapshot of the selected network."""
     torch.manual_seed(seed)
-    net = Net(model, K, X.shape[1], int(y.max()) + 1, dropout, spec)
+    net = Net(model, K, X.shape[1], int(y.max()) + 1, dropout, spec, opts)
+    keep_state = model in QK_MODELS
     xt, yt = torch.tensor(X), torch.tensor(y)
     net.calibrate(xt, G)
     opt = torch.optim.Adam(net.parameters(), lr=lr, weight_decay=wd)
@@ -210,11 +287,14 @@ def fit(model, K, X, y, tr, va, te, G, lr, dropout, seed, wd=5e-4, max_epochs=30
         opt.zero_grad()
         logits, H = net(xt, G)
         loss = F.cross_entropy(logits[tr], yt[tr])
+        pen = net.penalty()
+        if pen is not None:
+            loss = loss + pen
         if not torch.isfinite(loss):
             break
         if dropout == 0.0:
             ev_logits, ev_H = logits.detach(), H.detach()  # identical to the eval-mode pass
-            if model == "qk_cool":
+            if keep_state:
                 cand = snapshot(net, xt)  # parameters that produced ev_logits (before the update)
         loss.backward()
         opt.step()
@@ -222,26 +302,27 @@ def fit(model, K, X, y, tr, va, te, G, lr, dropout, seed, wd=5e-4, max_epochs=30
             net.eval()
             with torch.no_grad():
                 ev_logits, ev_H = net(xt, G)
-            if model == "qk_cool":
+            if keep_state:
                 cand = snapshot(net, xt)
         pred = ev_logits.argmax(1)
         va_acc = (pred[va] == yt[va]).float().mean().item()
         if va_acc > best["val"]:
             best = dict(val=va_acc, test=(pred[te] == yt[te]).float().mean().item(), epoch=ep,
                         H=ev_H.numpy().copy())
-            if model == "qk_cool":
+            if keep_state:
                 best["state"] = cand
         elif ep - best["epoch"] >= patience:
             break
     out = dict(val=best["val"], test=best["test"], best_epoch=best["epoch"], epochs=ep + 1,
                erank=erank(best["H"]) if best["H"] is not None else None,
                seconds=time.monotonic() - t0)
-    if model in ("gauss_cool", "qk_cool"):
+    if model == "gauss_cool" or keep_state:
         out["c"] = float(torch.exp(net.logc).item())
-    if model == "qk_cool" and "state" in best:
+    if keep_state and "state" in best:
         out["state"] = best["state"]
         out["c"] = best["state"]["c"]
-        out["J_sym_eig"] = [float(v) for v in np.linalg.eigvalsh((best["state"]["J"] + best["state"]["J"].T) / 2)]
+        Jl = best["state"]["J"] if best["state"]["J"].ndim == 2 else best["state"]["J"][-1]  # qk_untied: last layer
+        out["J_sym_eig"] = [float(v) for v in np.linalg.eigvalsh((Jl + Jl.T) / 2)]
     if model == "gauss_const":
         out["T"] = float(torch.exp(net.logT).item())
     return out
@@ -250,13 +331,13 @@ def fit(model, K, X, y, tr, va, te, G, lr, dropout, seed, wd=5e-4, max_epochs=30
 GRID = [dict(lr=lr, dropout=p) for lr in (0.01, 0.003) for p in (0.0, 0.5)]
 
 
-def fit_tuned(model, K, X, y, tr, va, te, G, seed, alt=False):
+def fit_tuned(model, K, X, y, tr, va, te, G, seed, alt=False, opts=None):
     """Per-run hyperparameter selection over GRID by validation accuracy. alt=True runs the grid with
     the second value of the model-specific hyperparameter (SPECIFIC_ALT, or weight decay 0 for
-    models without one)."""
+    models without one). opts is passed on to Net (qk_untied, qk_val)."""
     runs = []
     for hp in GRID:
-        kw = {}
+        kw = {} if opts is None else {"opts": opts}
         if alt:
             if model in SPECIFIC_ALT:
                 kw["spec"] = SPECIFIC_ALT[model]

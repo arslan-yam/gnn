@@ -145,3 +145,17 @@ Thm 5 + Cor 1 + Prop 3 planted partitions (Task A).
   GCNII .307/.310/.281; GAT+res .373/.421/.379; Gaussian const .253/.247/.247; Gaussian cooled .254/.246/.247.
 - Gaussian networks stay at MLP level (max gap .007 AP, K=8) but do not use the graph; the paper's "within 0.005" claim
   is now stated for the seven node tasks, with 0.007 AP on Peptides. Table: paper/tables/tab_train_e8_pep.tex.
+
+## Reviewer checks A-C (set up 12 Nov 2026)
+- Instructions: REVIEWER_EXPERIMENTS.md; runner scripts/run_reviewer.sh (synthetic | pilot | full | peptides | summary).
+- A: exp_real.py takes E8_PEP_SEEDS (default unchanged: seed 0) and E8_DEVICE=cuda (default cuda > mps > cpu);
+  make_tables.py adds the CI to the Peptides table once there is more than one seed.
+- B: models.py qk_untied (own W_Q, W_K per layer, identity init, drift penalty lam), experiments/exp_layerwise.py.
+- C: models.py qk_val (variants orth, free, lazy, lazy_free, res; W_V shared), experiments/exp_value.py.
+- Shared rerun code: experiments/reviewer_common.py (same partition and rule code as exp_learned.py trained).
+- Check: with one torch thread (as in every driver) fit() gives bitwise the same qk_cool, gauss_cool and gcn runs as
+  before the change (val, test, best epoch, c, J, z0). With several threads qk_cool runs differ at 1e-6 between two runs
+  of the same code (index_add_ order), before and after the change.
+- HSE cluster (cHARISMa, Slurm): scripts/hpc/ (setup_env.sh, fetch_peptides.sh, submit.sh, *.sbatch). Training jobs take
+  a whole type_d node (48 workers); thread counts come from SLURM_CPUS_PER_TASK; B0/C0 on the cluster write
+  *_synthetic_hpc.json to compare with the committed files. Env needs Python 3.12 (PEP 701 f-strings).
