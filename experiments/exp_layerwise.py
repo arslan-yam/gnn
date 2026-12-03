@@ -90,7 +90,8 @@ def synthetic_task(eta, p, shift, seed, kap):
     H /= np.linalg.norm(H, 2, axis=(1, 2))[:, None, None]
     scale = 2.0 * eta * (np.arange(T_RUN) + 1.0) ** (-p)
     Js = J[None] + scale[:, None, None] * H
-    ZT, rec, reached, _ = rc.run_dynamics(Z0, Js, indptr, indices, t0, T_RUN, record=set(T1S) | {T_RUN // 2, T_RUN - 1})
+    ZT, rec, reached, _ = rc.run_dynamics(Z0, Js, indptr, indices, t0, T_RUN,
+                                          record=set(T1S) | {T_RUN // 2, T_RUN - 1} | rc.pow2_upto(T_RUN - 1))
     obs, unres = full.observed_partition(ZT, indptr, indices)
     obs_half, _ = full.observed_partition(rec.get(T_RUN // 2, ZT), indptr, indices)
     Jsym_min = np.linalg.eigvalsh((Js + Js.transpose(0, 2, 1)) / 2)[:, 0]
@@ -98,6 +99,8 @@ def synthetic_task(eta, p, shift, seed, kap):
                stable=float(adjusted_rand_score(obs, obs_half)), ari_labels=float(adjusted_rand_score(y, obs)),
                last_step=float(np.abs(ZT - rec.get(T_RUN - 1, ZT)).max()), Jsym_min_over_layers=float(Jsym_min.min()),
                drift_mean=float(np.mean(np.linalg.norm(np.diff(Js, axis=0), axis=(1, 2)) / np.linalg.norm(Js[:-1], axis=(1, 2)))))
+    row["cut_balance"] = rc.cut_balance({t: rec[t] for t in rc.pow2_upto(T_RUN - 1) if t in rec},
+                                        Js, indptr, indices, t0, labels=obs)
     for t1 in T1S:
         for jname, Jp in (("own", Js[t1]), ("mean", J)):
             for rule in ("minp", "sym"):
@@ -121,7 +124,10 @@ def run_synthetic():
             f"{np.mean([r['unresolved'] for r in last]):.3f}, ARI minp own t0/5/20 "
             + "/".join(f"{np.mean([r[f'minp_own_t{t}_ari'] for r in last]):.3f}" for t in T1S)
             + ", mean-score t20 " + f"{np.mean([r['minp_mean_t20_ari'] for r in last]):.3f}"
-            + f", min eig J_s {min(r['Jsym_min_over_layers'] for r in last):.2f}")
+            + f", min eig J_s {min(r['Jsym_min_over_layers'] for r in last):.2f}"
+            + f", cut-balance K all/in-cluster {np.mean([r['cut_balance']['max_all'] for r in last]):.1f}/"
+            + f"{np.mean([r['cut_balance']['max_in'] for r in last]):.1f}, slopes vs log t "
+            + f"{np.mean([r['cut_balance']['slope_all'] for r in last]):.2f}/{np.mean([r['cut_balance']['slope_in'] for r in last]):.2f}")
         rc.dump_json(OUT_SYN, dict(kappa=kap, meta=rc.run_meta(), rows=rows))
 
 
@@ -181,7 +187,7 @@ def analyze_task(row, kap):
     t1s = sorted(set(T1S) | {K})
     ts = time.monotonic()
     ZT, rec, reached, norms = rc.run_dynamics(Z0, Js, indptr, indices, rc.T0_TRAINED, T_RUN,
-                                              record=set(t1s) | {T_RUN // 2, T_RUN - 1})
+                                              record=set(t1s) | {T_RUN // 2, T_RUN - 1} | rc.pow2_upto(T_RUN - 1))
     Zhalf = rec.get(T_RUN // 2, ZT)
     obs, obs_half, unres, scale = rc.observed(ZT, Zhalf, Z0, indptr, indices)
     last = Js[-1]
@@ -196,6 +202,8 @@ def analyze_task(row, kap):
                J_antisym_norm_last=float(np.linalg.norm((last - last.T) / 2, 2)),
                drift_profile=prof, drift_total=float(np.sum(prof)), drift_max=float(np.max(prof)) if prof else 0.0,
                max_abs_feature=norms)
+    out["cut_balance"] = rc.cut_balance(
+        {t: rec[t] for t in rc.pow2_upto(T_RUN - 1) if t in rec}, Js, indptr, indices, rc.T0_TRAINED, labels=obs)
     for t1 in t1s:
         Jown = Js[min(t1, K - 1)]
         out[f"dist_to_last_t{t1}"] = float(np.linalg.norm(Jown - last) / np.linalg.norm(last))
@@ -249,7 +257,10 @@ def run_summary():
                                      false_merge=o[f"{p}_false_merge"], n_clusters_pred=o[f"{p}_n"],
                                      n_clusters_T=o["n_obs"], unresolved=o["unresolved"], stable=o["stable"],
                                      acc_test_reported=o["test_reported"], acc_test_K=o["test_at_K"],
-                                     acc_test_T=o["test_at_T"]))
+                                     acc_test_T=o["test_at_T"], cut_balance_max=o["cut_balance"]["max_all"],
+                                     cut_balance_in_max=o["cut_balance"]["max_in"],
+                                     cut_balance_slope=o["cut_balance"]["slope_all"],
+                                     cut_balance_in_slope=o["cut_balance"]["slope_in"]))
     rc.write_csv(f"results/layerwise_summary{SFX}.csv", long)
     lines = ["# B1: layer-dependent scores", "",
              "Mean ARI of the directed rule (minp) against the partition after "
