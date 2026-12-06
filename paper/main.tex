@@ -66,7 +66,7 @@ layers and the final partition of noisy community graphs with ARI $\ge0.99$ for 
 only through $z=Wh$, so the theory states which class distinctions a trained metric must place above the threshold. In trained dot-product
 networks that are near their limit the rule predicts the partition they converge to (ARI $0.97$); in the others it shows that the accuracy
 at the trained depth rests on a transient that further depth destroys. We do not propose a new architecture: trained cooled Gaussian networks stay
-within $0.007$ of an MLP at every depth, but residual and normalised baselines beat them where propagation helps.
+within $0.006$ of an MLP at every depth, but residual and normalised baselines beat them where propagation helps.
 \end{abstract}
 
 %=====================================================================
@@ -127,7 +127,7 @@ partition, which the directed rule predicts after a few layers, or in a transien
 \end{itemize}
 
 \paragraph{Scope.} We do not propose cooled attention as a new architecture. Cooled Gaussian attention is the analysable model: trained, it never falls more than
-$0.005$ below an MLP in accuracy at any depth on our seven node tasks ($0.007$ in average precision on Peptides-func), because the frozen phase is always reachable, but residual and normalised baselines beat
+$0.005$ below an MLP in accuracy at any depth on our seven node tasks ($0.006$ in average precision on Peptides-func), because the frozen phase is always reachable, but residual and normalised baselines beat
 it wherever propagation helps. The payoff is predictive: which distinctions a deep attention network keeps, which metric keeps them, and
 whether a trained network's accuracy at its trained depth will survive further depth.
 
@@ -775,14 +775,14 @@ Run to 4000 layers, the trained cooled Gaussian networks fall into the same two 
 accuracy changes by at most $0.006$, and the threshold-graph rule applied after $K$ layers recovers the final partition with ARI
 $0.79$--$0.99$. On Amazon-ratings every network falls to the majority-class level ($0.37$--$0.38$), and its partition is still changing at
 layer 4000 (ARI between layers 2000 and 4000 as low as $0.12$): these networks use the transient.
-On Peptides-func, a long-range molecular benchmark, propagation helps (\cref{tab:train-e8-pep}, one seed, $K\in\{2,8,32\}$). Residual GAT
-reaches average precision $0.421$ at $K=8$ against $0.253$ for the MLP, and plain GCN falls from $0.349$ at $K=2$ to $0.169$ at $K=32$,
-below the MLP. Both Gaussian networks stay at the MLP level ($0.246$--$0.254$) at every depth, cooled or not: on these graphs they keep the
-MLP's accuracy but do not use the graph.
+On Peptides-func, a long-range molecular benchmark, propagation helps (\cref{tab:train-e8-pep}, three seeds, $K\in\{2,8,32\}$). Residual GAT
+reaches average precision $0.420$ at $K=8$ against $0.255$ for the MLP, and plain GCN falls from $0.345$ at $K=2$ to $0.168$ at $K=32$,
+below the MLP; at $K=8$ it already varies from $0.18$ to $0.34$ across seeds. Both Gaussian networks stay at the MLP level ($0.250$--$0.256$)
+at every depth, cooled or not: on these graphs they keep the MLP's accuracy but do not use the graph.
 
 \paragraph{Summary.} The cooled Gaussian network is an analysable model, not a competitive architecture. Because the frozen phase is always
 reachable, its mean accuracy is never more than $0.005$ below the MLP's at any depth on the seven node tasks, and its average precision on
-Peptides-func never more than $0.007$ below; residual and normalised baselines beat
+Peptides-func never more than $0.006$ below; residual and normalised baselines beat
 it wherever propagation helps. What the theory adds is prediction: which distinctions survive, which metric keeps them, and whether the
 accuracy of a trained network at depth $K$ is a property of its limit or of a transient.
 

@@ -678,7 +678,7 @@ the final partition and the probe accuracies as in E4 and E5. \emph{Training:} o
 dropout $0.2$, and train with full-batch Adam for at most 150 epochs with patience 30 on validation accuracy. On split 0 each (model, depth)
 picks the learning rate in $\{0.01,0.003\}$ by validation accuracy; splits 1 and 2 reuse it. The Gaussian networks use the default
 temperature start ($m=1$). For Peptides-func the node states are mean-pooled into a 10-label readout, trained for 30 epochs (batch 128,
-learning rate $10^{-3}$ with a cosine schedule, no weight decay, dropout $0.1$, one seed) and scored by average precision. \emph{Trained networks:} every
+learning rate $10^{-3}$ with a cosine schedule, no weight decay, dropout $0.1$, seeds 0--2) and scored by average precision. Seed 0 ran on an Apple M1 (GPU and CPU), seeds 1 and 2 on an NVIDIA V100. \emph{Trained networks:} every
 saved cooled Gaussian network (both learning rates on split 0, and splits 1 and 2) is rerun from its input states $Wx/\sqrt c$ for 4000
 layers at $t_0=11$; the threshold-graph rule uses $\kappa(11+t_1)$ with $t_1\in\{0,K\}$.
 
@@ -740,7 +740,7 @@ rate per (model, depth) on validation accuracy, and splits 1 and 2 reuse it. Bol
 \begin{table}[p]
 \centering\scriptsize\setlength{\tabcolsep}{3.5pt}
 \input{tables/tab_train_e8_pep}
-\caption{Test average precision on Peptides-func (E8), one seed, 30 epochs, protocol in \cref{app:exp}. Bold marks the best in each
-column.}
+\caption{Test average precision on Peptides-func (E8): mean $\pm$ 1.96 standard errors over three seeds, 30 epochs, protocol in
+\cref{app:exp}. Bold marks the best mean in each column.}
 \label{tab:train-e8-pep}
 \end{table}

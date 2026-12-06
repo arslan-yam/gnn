@@ -2,13 +2,13 @@
 \toprule
 model & $K=2$ & $K=8$ & $K=32$\\
 \midrule
-\multicolumn{4}{l}{\emph{Peptides-func (average precision, one seed)}}\\
-MLP ($K=0$) & \multicolumn{3}{c}{.253}\\
-GCN & .349 & .337 & .169\\
-GCN + residual & .346 & .378 & .268\\
-GCNII & .307 & .310 & .281\\
-GAT + residual & \textbf{.373} & \textbf{.421} & \textbf{.379}\\
-Gaussian, constant $T$ & .253 & .247 & .247\\
-Gaussian, cooled & .254 & .246 & .247\\
+\multicolumn{4}{l}{\emph{Peptides-func (average precision, 3 seeds)}}\\
+MLP ($K=0$) & \multicolumn{3}{c}{.255\,{\tiny$\pm$.004}}\\
+GCN & .345\,{\tiny$\pm$.005} & .262\,{\tiny$\pm$.086} & .168\,{\tiny$\pm$.000}\\
+GCN + residual & .336\,{\tiny$\pm$.010} & .386\,{\tiny$\pm$.009} & .302\,{\tiny$\pm$.037}\\
+GCNII & .304\,{\tiny$\pm$.011} & .305\,{\tiny$\pm$.004} & .289\,{\tiny$\pm$.009}\\
+GAT + residual & \textbf{.375}\,{\tiny$\pm$.002} & \textbf{.420}\,{\tiny$\pm$.003} & \textbf{.377}\,{\tiny$\pm$.009}\\
+Gaussian, constant $T$ & .255\,{\tiny$\pm$.004} & .250\,{\tiny$\pm$.003} & .250\,{\tiny$\pm$.004}\\
+Gaussian, cooled & .256\,{\tiny$\pm$.004} & .250\,{\tiny$\pm$.004} & .250\,{\tiny$\pm$.004}\\
 \bottomrule
 \end{tabular}
