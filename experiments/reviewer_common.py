@@ -140,6 +140,61 @@ def prediction_stats(Zt1, J, indptr, indices, tau2, obs, rule, prefix):
             f"{prefix}_false_merge": float((~ps & os_).sum() / max((~ps).sum(), 1))}
 
 
+def pow2_upto(T):
+    return {2 ** k for k in range(int(math.log2(max(T, 1))) + 1)} | {0}
+
+
+def reverse_edges(indptr, indices):
+    """rev[e] = index of the edge j -> i for edge e = i -> j (CSR order, symmetric pattern)."""
+    src, dst, _ = edges_of(indptr, indices)
+    pos = {(int(a), int(b)): e for e, (a, b) in enumerate(zip(src, dst))}
+    return np.array([pos[(int(b), int(a))] for a, b in zip(src, dst)], dtype=np.int64)
+
+
+def log_attention(Z, J, indptr, indices, invT):
+    """log alpha_ij of one layer, per edge in CSR order (computed in log space, no overflow)."""
+    src, dst, _ = edges_of(indptr, indices)
+    f = np.einsum("ek,ek->e", Z[src] @ J, Z[dst]) * invT
+    starts = indptr[:-1]
+    mx = np.maximum.reduceat(f, starts)
+    lse = mx + np.log(np.add.reduceat(np.exp(f - mx[src]), starts))
+    return f - lse[src]
+
+
+def cut_balance(rec, Js, indptr, indices, t0, labels=None, rev=None):
+    """Pairwise cut-balance of the attention matrices at the recorded layers: K_t = max over non-self edges of
+    |log alpha_ij - log alpha_ji| (natural log). A bound K_t <= K for all t is the cut-balance condition
+    alpha_ij <= e^K alpha_ji (Hendrickx-Tsitsiklis). With labels (the observed limiting partition) K is also reported
+    over the edges inside clusters only (the edges with infinite flow). Returns a dict with K_t per layer for all edges
+    ("all") and inside clusters ("in"), their maxima over the late layers t >= 16 ("max_all", "max_in"; the first
+    layers, before clusters form, are excluded), and the least-squares slopes of both against log(t + t0) over t >= 16
+    (about 0 when the ratios stay bounded, positive when they grow with depth)."""
+    Js = np.asarray(Js, dtype=np.float64)
+    if Js.ndim == 2:
+        Js = Js[None]
+    rev = reverse_edges(indptr, indices) if rev is None else rev
+    src, dst, nonloop = edges_of(indptr, indices)
+    inside = nonloop & (labels[src] == labels[dst]) if labels is not None else None
+    res = {"all": {}, "in": {}}
+    for t in sorted(rec):
+        la = log_attention(rec[t], Js[min(t, len(Js) - 1)], indptr, indices, math.log(t + t0))
+        d = np.abs(la - la[rev])
+        res["all"][str(t)] = float(d[nonloop].max()) if nonloop.any() else 0.0
+        if inside is not None:
+            res["in"][str(t)] = float(d[inside].max()) if inside.any() else 0.0
+
+    def slope(series):
+        ts = [int(t) for t in series if int(t) >= 16]
+        if len(ts) < 3:
+            return float("nan")
+        return float(np.polyfit(np.log(np.array(ts, dtype=float) + t0), [series[str(t)] for t in ts], 1)[0])
+
+    res["slope_all"], res["slope_in"] = slope(res["all"]), slope(res["in"]) if res["in"] else float("nan")
+    late = lambda series: max([v for t, v in series.items() if int(t) >= 16] or [float("nan")])
+    res["max_all"], res["max_in"] = late(res["all"]), late(res["in"])  # over the late layers t >= 16
+    return res
+
+
 def readout_acc(Z, c, st, y, te):
     logits = (math.sqrt(c) * Z) @ st["Wout"].T + st["bout"]
     return float((logits.argmax(1)[te] == y[te]).mean())

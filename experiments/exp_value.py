@@ -12,7 +12,8 @@ The baseline z <- Att(z) z is qk_cool (results/qk_states, analysed in results/le
 
 Modes:
   synthetic  C0, no training: the E9 contextual SBM (4 x 150 nodes, sigma = 0.3, shift nu in {0, 1.5}, J = 2I + 0.3 G) with fixed random value
-             maps (orthogonal; I + eta G raw and spectrally normalised; lazy; residual w I), 4000 layers
+             maps (orthogonal; I + eta G raw and spectrally normalised; lazy; residual w I; scalar w I with w near 1,
+             where w > 1 should freeze and w < 1 merge), 4000 layers; plus the cut-balance of the attention matrices
   train      C: the qk_cool protocol of exp_train_qk.py for every variant; states go to results/value_states/
   analyze    C: every selected network run to 4000 layers with its own update rule; the rule at t1 in {0, 5, 20, K}
              against the observed partition (edges shorter than 1e-6 x the RMS spread of the final features merge)
@@ -99,7 +100,8 @@ def sv(WV):
 # ---------------------------------------------------------------------------------------------------------------
 SYN_CELLS = [("none", 0.0, None), ("orth", 0.0, None)] + \
             [("free", 0.0, eta) for eta in (0.03, 0.1, 0.3)] + [("free_sn", 0.0, eta) for eta in (0.03, 0.1, 0.3)] + \
-            [("lazy", a, None) for a in (0.25, 0.5)] + [("res", 0.0, w) for w in (0.05, 0.2)]
+            [("lazy", a, None) for a in (0.25, 0.5)] + [("res", 0.0, w) for w in (0.05, 0.2)] + \
+            [("scale", 0.0, w) for w in (0.98, 0.995, 1.0, 1.005, 1.02)]
 SYN_SIGMA, SYN_SHIFTS = 0.3, (0.0, 1.5)
 SYN_SEEDS = range(2 if SMOKE else 5)
 
@@ -131,14 +133,22 @@ def synthetic_task(variant, alpha, eta, shift, seed, kap):
         kind = "free"
     elif variant == "res":
         WV = eta * np.eye(P)
+    elif variant == "scale":  # z <- w Att(z) z: by the critical-schedule argument w > 1 freezes, w < 1 merges
+        WV, kind = eta * np.eye(P), "free"
     upd = update_rule(kind, alpha, WV)
-    rec_t = set(T1S) | {T_RUN // 2, T_RUN - 1}
+    rec_t = set(T1S) | {T_RUN // 2, T_RUN - 1} | rc.pow2_upto(T_RUN - 1)
     ZT, rec, reached, norms = rc.run_dynamics(Z0, J, indptr, indices, t0, T_RUN, record=rec_t, update=upd)
     Zhalf = rec.get(T_RUN // 2, ZT)
-    obs, obs_half, unres, scale = rc.observed(ZT, Zhalf, Z0, indptr, indices, relative_to_final=True)
+    if variant == "scale":  # undo the scalar exactly: Z_t / w^t, then the partition at the initial scale
+        th = T_RUN // 2 if T_RUN // 2 in rec else reached
+        obs, obs_half, unres, scale = rc.observed(ZT / eta ** reached, Zhalf / eta ** th, Z0, indptr, indices)
+    else:
+        obs, obs_half, unres, scale = rc.observed(ZT, Zhalf, Z0, indptr, indices, relative_to_final=True)
     row = dict(variant=variant, alpha=alpha, eta=eta, shift=shift, sigma=SYN_SIGMA, seed=seed, n=n, t0=t0, reached=reached, diverged=reached < T_RUN,
                n_obs=int(obs.max() + 1), unresolved=unres, stable=float(adjusted_rand_score(obs, obs_half)),
                ari_labels=float(adjusted_rand_score(y, obs)), sv_WV=sv(WV), max_abs_feature=norms)
+    row["cut_balance"] = rc.cut_balance({t: rec[t] for t in rc.pow2_upto(T_RUN - 1) if t in rec},
+                                        J, indptr, indices, t0, labels=obs)
     for t1 in T1S:
         if t1 in rec:
             for rule in ("minp", "sym"):
@@ -162,7 +172,9 @@ def run_synthetic():
             f"{np.mean([r['n_obs'] for r in last]):6.1f}, unresolved {np.mean([r['unresolved'] for r in last]):.3f}, "
             f"diverged {sum(r['diverged'] for r in last)}/{len(last)}, ARI minp t0/5/20 "
             + "/".join(f"{ari(f'minp_t{t}_ari'):.3f}" for t in T1S)
-            + f", ARI(obs, labels) {np.mean([r['ari_labels'] for r in last]):.3f}")
+            + f", ARI(obs, labels) {np.mean([r['ari_labels'] for r in last]):.3f}"
+            + f", cut-balance K all/in-cluster {np.mean([r['cut_balance']['max_all'] for r in last]):.1f}/"
+            + f"{np.mean([r['cut_balance']['max_in'] for r in last]):.1f}")
         rc.dump_json(OUT_SYN, dict(kappa=kap, meta=rc.run_meta(), rows=rows))
 
 
@@ -218,7 +230,8 @@ def analyze_task(row, kap):
     t1s = sorted(set(T1S) | {K})
     ts = time.monotonic()
     ZT, rec, reached, norms = rc.run_dynamics(Z0, J, indptr, indices, rc.T0_TRAINED, T_RUN,
-                                              record=set(t1s) | {T_RUN // 2, T_RUN - 1}, update=update_rule(variant, alpha, WV))
+                                              record=set(t1s) | {T_RUN // 2, T_RUN - 1} | rc.pow2_upto(T_RUN - 1),
+                                              update=update_rule(variant, alpha, WV))
     Zhalf = rec.get(T_RUN // 2, ZT)
     obs, obs_half, unres, scale = rc.observed(ZT, Zhalf, Z0, indptr, indices, relative_to_final=True)
     Js = (J + J.T) / 2
@@ -230,6 +243,8 @@ def analyze_task(row, kap):
                ari_labels=float(adjusted_rand_score(y, obs)), last_step=float(np.abs(ZT - rec.get(T_RUN - 1, ZT)).max()),
                c=c, J_sym_min=float(np.linalg.eigvalsh(Js).min()), J_antisym_norm=float(np.linalg.norm((J - J.T) / 2, 2)),
                sv_WV=sv(WV), max_abs_feature=norms, final_rms_spread=scale)
+    out["cut_balance"] = rc.cut_balance(
+        {t: rec[t] for t in rc.pow2_upto(reached) if t in rec}, J, indptr, indices, rc.T0_TRAINED, labels=obs)
     for t1 in t1s:
         if t1 not in rec:
             continue
@@ -284,7 +299,9 @@ def run_summary():
                                  ari_pred_vs_T=o[f"{p}_ari"], false_persist=o[f"{p}_false_persist"],
                                  false_merge=o[f"{p}_false_merge"], n_clusters_pred=o[f"{p}_n"], n_clusters_T=o["n_obs"],
                                  unresolved=o["unresolved"], stable=o["stable"], acc_test_reported=o["test_reported"],
-                                 acc_test_K=o["test_at_K"], acc_test_T=o["test_at_T"]))
+                                 acc_test_K=o["test_at_K"], acc_test_T=o["test_at_T"],
+                                 cut_balance_max=o["cut_balance"]["max_all"], cut_balance_in_max=o["cut_balance"]["max_in"],
+                                 cut_balance_slope=o["cut_balance"]["slope_all"], cut_balance_in_slope=o["cut_balance"]["slope_in"]))
     rc.write_csv(f"results/value_summary{SFX}.csv", long)
     lines = ["# C: value map and residual", "",
              f"Mean ARI of the directed rule (minp) against the partition after {data.get('T')} layers; networks with "

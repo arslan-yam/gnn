@@ -159,3 +159,16 @@ Thm 5 + Cor 1 + Prop 3 planted partitions (Task A).
 - HSE cluster (cHARISMa, Slurm): scripts/hpc/ (setup_env.sh, fetch_peptides.sh, submit.sh, *.sbatch). Training jobs take
   a whole type_d node (48 workers); thread counts come from SLURM_CPUS_PER_TASK; B0/C0 on the cluster write
   *_synthetic_hpc.json to compare with the committed files. Env needs Python 3.12 (PEP 701 f-strings).
+
+## Value-map scaling and cut-balance (synthetic, 3 Dec 2026)
+- C0 gained scalar value maps W_V = w I. Partition of Z_t / w^t. Result (4 x 150 SBM, sigma 0.3, 5 seeds):
+  w = 0.98, 0.995 -> one cluster (consensus) for both shifts; w = 1 -> 5.8 (shift 0) / 15.8 (shift 1.5) clusters;
+  w = 1.005, 1.02 -> 9.6-11.2 (shift 0, more clusters: freezing) / 6.8-7.8 (shift 1.5, fewer: with dot-product scores
+  infinite inverse temperature is hard attention, which still copies along negative directed margins).
+  So w < 1 destroys the threshold, as the critical-schedule argument predicts; w > 1 freezes only where margins are
+  symmetric.
+- Cut-balance K_t = max |log a_ij - log a_ji| (B0, C0, and the analyses of B1/C): inside the final clusters K over
+  t >= 16 is about 4-25 and decreases with log t; over all edges it is 38-130 and grows about linearly in log t
+  (slope ~15) when the directed margins are asymmetric (shift 1.5), flat when they are nearly symmetric (shift 0).
+  This matches log(a_ik/a_ki) ~ (m_ki - m_ik) log t on the edges between clusters (summable flow).
+

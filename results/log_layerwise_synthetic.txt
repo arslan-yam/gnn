@@ -1,28 +1,28 @@
-[     4.4s] kappa(t0 + t1) = {0: 1.3014737812777337, 5: 1.301219970512177, 20: 1.3004734153976827}
-[    12.2s] shift=0    eta=0     p=0   : n_obs   5.8, unresolved 0.000, ARI minp own t0/5/20 0.921/0.935/0.988, mean-score t20 0.988, min eig J_s 1.76
-[    18.9s] shift=1.5  eta=0     p=0   : n_obs   5.0, unresolved 0.000, ARI minp own t0/5/20 0.000/0.794/0.850, mean-score t20 0.850, min eig J_s 1.78
-[    26.2s] shift=0    eta=0.1   p=0   : n_obs   5.6, unresolved 0.000, ARI minp own t0/5/20 0.919/0.934/0.994, mean-score t20 0.997, min eig J_s 1.60
-[    33.2s] shift=0    eta=0.1   p=0.5 : n_obs   5.8, unresolved 0.000, ARI minp own t0/5/20 0.921/0.935/0.980, mean-score t20 0.979, min eig J_s 1.71
-[    40.3s] shift=0    eta=0.1   p=1   : n_obs   6.0, unresolved 0.000, ARI minp own t0/5/20 0.920/0.921/0.980, mean-score t20 0.980, min eig J_s 1.69
-[    47.6s] shift=0    eta=0.1   p=2   : n_obs   6.0, unresolved 0.000, ARI minp own t0/5/20 0.920/0.921/0.979, mean-score t20 0.979, min eig J_s 1.70
-[    55.3s] shift=0    eta=0.3   p=0   : n_obs   4.4, unresolved 0.000, ARI minp own t0/5/20 0.982/0.979/1.000, mean-score t20 0.943, min eig J_s 1.26
-[    62.2s] shift=0    eta=0.3   p=0.5 : n_obs   5.8, unresolved 0.000, ARI minp own t0/5/20 0.923/0.925/0.982, mean-score t20 0.982, min eig J_s 1.51
-[    69.0s] shift=0    eta=0.3   p=1   : n_obs   6.0, unresolved 0.000, ARI minp own t0/5/20 0.919/0.921/0.980, mean-score t20 0.980, min eig J_s 1.50
-[    76.9s] shift=0    eta=0.3   p=2   : n_obs   5.8, unresolved 0.000, ARI minp own t0/5/20 0.925/0.924/0.965, mean-score t20 0.965, min eig J_s 1.39
-[    87.2s] shift=0    eta=1     p=0   : n_obs   1.8, unresolved 0.000, ARI minp own t0/5/20 0.278/0.293/0.293, mean-score t20 0.293, min eig J_s -0.10
-[    94.8s] shift=0    eta=1     p=0.5 : n_obs   5.0, unresolved 0.000, ARI minp own t0/5/20 0.604/0.957/0.998, mean-score t20 0.990, min eig J_s 0.26
-[   102.6s] shift=0    eta=1     p=1   : n_obs   6.2, unresolved 0.000, ARI minp own t0/5/20 0.461/0.944/0.978, mean-score t20 0.978, min eig J_s 0.46
-[   110.7s] shift=0    eta=1     p=2   : n_obs   5.6, unresolved 0.000, ARI minp own t0/5/20 0.458/0.951/0.973, mean-score t20 0.973, min eig J_s 0.48
-[   119.0s] shift=1.5  eta=0.1   p=0   : n_obs   4.2, unresolved 0.000, ARI minp own t0/5/20 0.000/0.966/0.996, mean-score t20 0.996, min eig J_s 1.62
-[   126.4s] shift=1.5  eta=0.1   p=0.5 : n_obs   5.0, unresolved 0.000, ARI minp own t0/5/20 0.000/0.824/0.890, mean-score t20 0.890, min eig J_s 1.72
-[   133.9s] shift=1.5  eta=0.1   p=1   : n_obs   5.2, unresolved 0.000, ARI minp own t0/5/20 0.000/0.809/0.845, mean-score t20 0.845, min eig J_s 1.75
-[   141.9s] shift=1.5  eta=0.1   p=2   : n_obs   5.0, unresolved 0.000, ARI minp own t0/5/20 0.000/0.796/0.854, mean-score t20 0.854, min eig J_s 1.70
-[   149.5s] shift=1.5  eta=0.3   p=0   : n_obs   3.2, unresolved 0.000, ARI minp own t0/5/20 0.000/0.686/0.776, mean-score t20 0.779, min eig J_s 1.27
-[   156.2s] shift=1.5  eta=0.3   p=0.5 : n_obs   4.8, unresolved 0.000, ARI minp own t0/5/20 0.000/0.868/0.914, mean-score t20 0.907, min eig J_s 1.59
-[   163.0s] shift=1.5  eta=0.3   p=1   : n_obs   5.0, unresolved 0.000, ARI minp own t0/5/20 0.000/0.842/0.842, mean-score t20 0.842, min eig J_s 1.45
-[   169.5s] shift=1.5  eta=0.3   p=2   : n_obs   4.8, unresolved 0.000, ARI minp own t0/5/20 0.000/0.821/0.913, mean-score t20 0.913, min eig J_s 1.43
-[   176.9s] shift=1.5  eta=1     p=0   : n_obs   1.0, unresolved 0.000, ARI minp own t0/5/20 0.600/0.400/0.200, mean-score t20 0.200, min eig J_s -0.03
-[   184.6s] shift=1.5  eta=1     p=0.5 : n_obs   4.0, unresolved 0.000, ARI minp own t0/5/20 0.050/0.828/1.000, mean-score t20 1.000, min eig J_s 0.10
-[   191.8s] shift=1.5  eta=1     p=1   : n_obs   4.2, unresolved 0.000, ARI minp own t0/5/20 0.263/0.845/0.940, mean-score t20 0.940, min eig J_s 0.43
-[   198.8s] shift=1.5  eta=1     p=2   : n_obs   4.6, unresolved 0.000, ARI minp own t0/5/20 0.100/0.794/0.848, mean-score t20 0.848, min eig J_s 0.47
-[   198.8s] done
+[     5.3s] kappa(t0 + t1) = {0: 1.3014737812777337, 5: 1.301219970512177, 20: 1.3004734153976827}
+[    13.3s] shift=0    eta=0     p=0   : n_obs   5.8, unresolved 0.000, ARI minp own t0/5/20 0.921/0.935/0.988, mean-score t20 0.988, min eig J_s 1.76, cut-balance K all/in-cluster 38.3/17.5, slopes vs log t -1.40/-8.00
+[    20.3s] shift=1.5  eta=0     p=0   : n_obs   5.0, unresolved 0.000, ARI minp own t0/5/20 0.000/0.794/0.850, mean-score t20 0.850, min eig J_s 1.78, cut-balance K all/in-cluster 126.6/9.2, slopes vs log t 15.43/-2.81
+[    27.6s] shift=0    eta=0.1   p=0   : n_obs   5.6, unresolved 0.000, ARI minp own t0/5/20 0.919/0.934/0.994, mean-score t20 0.997, min eig J_s 1.60, cut-balance K all/in-cluster 40.8/23.3, slopes vs log t -1.95/-10.01
+[    34.7s] shift=0    eta=0.1   p=0.5 : n_obs   5.8, unresolved 0.000, ARI minp own t0/5/20 0.921/0.935/0.980, mean-score t20 0.979, min eig J_s 1.71, cut-balance K all/in-cluster 38.8/16.4, slopes vs log t -1.20/-7.93
+[    42.4s] shift=0    eta=0.1   p=1   : n_obs   6.0, unresolved 0.000, ARI minp own t0/5/20 0.920/0.921/0.980, mean-score t20 0.980, min eig J_s 1.69, cut-balance K all/in-cluster 38.2/17.6, slopes vs log t -0.47/-8.04
+[    49.4s] shift=0    eta=0.1   p=2   : n_obs   6.0, unresolved 0.000, ARI minp own t0/5/20 0.920/0.921/0.979, mean-score t20 0.979, min eig J_s 1.70, cut-balance K all/in-cluster 38.8/17.0, slopes vs log t -1.39/-8.27
+[    56.7s] shift=0    eta=0.3   p=0   : n_obs   4.4, unresolved 0.000, ARI minp own t0/5/20 0.982/0.979/1.000, mean-score t20 0.943, min eig J_s 1.26, cut-balance K all/in-cluster 52.2/17.9, slopes vs log t 7.74/-6.96
+[    64.2s] shift=0    eta=0.3   p=0.5 : n_obs   5.8, unresolved 0.000, ARI minp own t0/5/20 0.923/0.925/0.982, mean-score t20 0.982, min eig J_s 1.51, cut-balance K all/in-cluster 39.3/16.4, slopes vs log t -0.67/-5.71
+[    71.0s] shift=0    eta=0.3   p=1   : n_obs   6.0, unresolved 0.000, ARI minp own t0/5/20 0.919/0.921/0.980, mean-score t20 0.980, min eig J_s 1.50, cut-balance K all/in-cluster 38.9/15.8, slopes vs log t -1.47/-8.22
+[    78.1s] shift=0    eta=0.3   p=2   : n_obs   5.8, unresolved 0.000, ARI minp own t0/5/20 0.925/0.924/0.965, mean-score t20 0.965, min eig J_s 1.39, cut-balance K all/in-cluster 37.9/25.6, slopes vs log t -1.75/-12.16
+[    84.7s] shift=0    eta=1     p=0   : n_obs   1.8, unresolved 0.000, ARI minp own t0/5/20 0.278/0.293/0.293, mean-score t20 0.293, min eig J_s -0.10, cut-balance K all/in-cluster 120.4/117.1, slopes vs log t -0.66/-2.55
+[    92.2s] shift=0    eta=1     p=0.5 : n_obs   5.0, unresolved 0.000, ARI minp own t0/5/20 0.604/0.957/0.998, mean-score t20 0.990, min eig J_s 0.26, cut-balance K all/in-cluster 35.5/9.2, slopes vs log t 0.83/-2.15
+[    98.7s] shift=0    eta=1     p=1   : n_obs   6.2, unresolved 0.000, ARI minp own t0/5/20 0.461/0.944/0.978, mean-score t20 0.978, min eig J_s 0.46, cut-balance K all/in-cluster 38.6/17.5, slopes vs log t 0.69/-5.26
+[   105.8s] shift=0    eta=1     p=2   : n_obs   5.6, unresolved 0.000, ARI minp own t0/5/20 0.458/0.951/0.973, mean-score t20 0.973, min eig J_s 0.48, cut-balance K all/in-cluster 38.7/20.3, slopes vs log t 2.16/-4.58
+[   112.7s] shift=1.5  eta=0.1   p=0   : n_obs   4.2, unresolved 0.000, ARI minp own t0/5/20 0.000/0.966/0.996, mean-score t20 0.996, min eig J_s 1.62, cut-balance K all/in-cluster 127.8/11.6, slopes vs log t 14.59/-2.48
+[   119.4s] shift=1.5  eta=0.1   p=0.5 : n_obs   5.0, unresolved 0.000, ARI minp own t0/5/20 0.000/0.824/0.890, mean-score t20 0.890, min eig J_s 1.72, cut-balance K all/in-cluster 126.9/9.9, slopes vs log t 15.18/-2.39
+[   125.5s] shift=1.5  eta=0.1   p=1   : n_obs   5.2, unresolved 0.000, ARI minp own t0/5/20 0.000/0.809/0.845, mean-score t20 0.845, min eig J_s 1.75, cut-balance K all/in-cluster 126.7/22.1, slopes vs log t 15.39/-6.17
+[   132.1s] shift=1.5  eta=0.1   p=2   : n_obs   5.0, unresolved 0.000, ARI minp own t0/5/20 0.000/0.796/0.854, mean-score t20 0.854, min eig J_s 1.70, cut-balance K all/in-cluster 125.0/9.9, slopes vs log t 14.65/-3.61
+[   139.0s] shift=1.5  eta=0.3   p=0   : n_obs   3.2, unresolved 0.000, ARI minp own t0/5/20 0.000/0.686/0.776, mean-score t20 0.779, min eig J_s 1.27, cut-balance K all/in-cluster 132.1/77.3, slopes vs log t 8.08/-29.55
+[   145.6s] shift=1.5  eta=0.3   p=0.5 : n_obs   4.8, unresolved 0.000, ARI minp own t0/5/20 0.000/0.868/0.914, mean-score t20 0.907, min eig J_s 1.59, cut-balance K all/in-cluster 127.0/9.4, slopes vs log t 14.48/-2.30
+[   151.7s] shift=1.5  eta=0.3   p=1   : n_obs   5.0, unresolved 0.000, ARI minp own t0/5/20 0.000/0.842/0.842, mean-score t20 0.842, min eig J_s 1.45, cut-balance K all/in-cluster 123.3/26.8, slopes vs log t 12.58/-17.32
+[   157.8s] shift=1.5  eta=0.3   p=2   : n_obs   4.8, unresolved 0.000, ARI minp own t0/5/20 0.000/0.821/0.913, mean-score t20 0.913, min eig J_s 1.43, cut-balance K all/in-cluster 127.2/9.3, slopes vs log t 16.27/-2.86
+[   164.0s] shift=1.5  eta=1     p=0   : n_obs   1.0, unresolved 0.000, ARI minp own t0/5/20 0.600/0.400/0.200, mean-score t20 0.200, min eig J_s -0.03, cut-balance K all/in-cluster 102.3/102.3, slopes vs log t -35.57/-35.57
+[   170.7s] shift=1.5  eta=1     p=0.5 : n_obs   4.0, unresolved 0.000, ARI minp own t0/5/20 0.050/0.828/1.000, mean-score t20 1.000, min eig J_s 0.10, cut-balance K all/in-cluster 127.5/4.5, slopes vs log t 14.51/-0.87
+[   177.0s] shift=1.5  eta=1     p=1   : n_obs   4.2, unresolved 0.000, ARI minp own t0/5/20 0.263/0.845/0.940, mean-score t20 0.940, min eig J_s 0.43, cut-balance K all/in-cluster 124.2/9.4, slopes vs log t 12.64/-3.98
+[   183.1s] shift=1.5  eta=1     p=2   : n_obs   4.6, unresolved 0.000, ARI minp own t0/5/20 0.100/0.794/0.848, mean-score t20 0.848, min eig J_s 0.47, cut-balance K all/in-cluster 122.4/7.7, slopes vs log t 15.80/-2.32
+[   183.1s] done
