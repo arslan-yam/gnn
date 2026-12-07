@@ -216,9 +216,48 @@ def real_train_table():
     open(os.path.join(OUT, "tab_train_e8_pep.tex"), "w").write("\n".join(lines) + "\n")
 
 
+def scope_table():
+    """E10/E11: the directed rule on trained networks with layer-dependent scores or value maps, against the partition after
+    4000 layers. Edge error rates (false merge / false persist) and ARI, mean and 95% CI half-width over networks; networks
+    that diverge or are unresolved after 4000 layers are counted, not averaged."""
+    import numpy as np
+    m = lambda v: (np.mean(v), 1.96 * np.std(v, ddof=1) / np.sqrt(len(v)))
+    fmt = lambda x: f"{x:.3f}".lstrip("0") if abs(x) < 1 else f"{x:.3f}"
+    cell = lambda v: "--" if not v else (lambda mu, h: rf"{fmt(mu)}\,{{\tiny$\pm${fmt(h)}}}")(*m(v))
+    tied = [o for o in load("results/learned_trained.json")["rows"] if o["depth"] in (8, 16, 32, 64)]
+    B = load("results/layerwise_trained.json")["rows"]
+    C = load("results/value_trained.json")["rows"]
+    groups = [("dot-product, one score (E9)", tied, lambda t, k: f"minp_{k}_t{t}")]
+    lam_tex = {0.0: "0", 0.001: r"10^{-3}", 0.01: r"10^{-2}", 0.1: r"10^{-1}"}
+    for lam in sorted({o["lam"] for o in B}):
+        groups.append((rf"per-layer scores, $\lambda={lam_tex[lam]}$", [o for o in B if o["lam"] == lam],
+                       lambda t, k: f"minp_own_t{t}_{k}"))
+    names = [("lazy0.5", r"lazy, $a=0.5$"), ("lazy0.25", r"lazy, $a=0.25$"), ("orth", r"orthogonal $W_V$"),
+             ("free", r"free $W_V$"), ("lazy_free0.5", r"lazy, free $W_V$"), ("res", "residual")]
+    for v, name in names:
+        groups.append((name, [o for o in C if o["vname"] == v], lambda t, k: f"minp_t{t}_{k}"))
+    lines = [r"\begin{tabular}{lccccccc}", r"\toprule",
+             r"& & \multicolumn{2}{c}{$t_1=5$} & \multicolumn{3}{c}{$t_1=20$} & \\",
+             r"\cmidrule(lr){3-4}\cmidrule(lr){5-7}",
+             r"model & networks & false merge & false persist & false merge & false persist & ARI & excluded\\", r"\midrule"]
+    for i, (name, rows, key) in enumerate(groups):
+        ok = [o for o in rows if o["unresolved"] < 0.05 and not o.get("diverged")]
+        div = sum(bool(o.get("diverged")) for o in rows)
+        unres = sum(o["unresolved"] >= 0.05 and not o.get("diverged") for o in rows)
+        get = lambda t, k: [o[key(t, k)] for o in ok if o.get(key(t, k)) is not None]
+        if i in (1, 5):
+            lines.append(r"\midrule")
+        lines.append(f"{name} & {len(ok)} & {cell(get(5, 'false_merge'))} & {cell(get(5, 'false_persist'))} & "
+                     f"{cell(get(20, 'false_merge'))} & {cell(get(20, 'false_persist'))} & {cell(get(20, 'ari'))} & "
+                     f"{unres}" + (f" + {div}" if div else "") + r"\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    open(os.path.join(OUT, "tab_scope.tex"), "w").write("\n".join(lines) + "\n")
+
+
 if __name__ == "__main__":
     predict_real_table()
     real_train_table()
+    scope_table()
     train_tables()
     kappa_table()
     rigorous_table()

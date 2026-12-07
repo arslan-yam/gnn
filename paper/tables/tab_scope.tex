@@ -1,0 +1,21 @@
+\begin{tabular}{lccccccc}
+\toprule
+& & \multicolumn{2}{c}{$t_1=5$} & \multicolumn{3}{c}{$t_1=20$} & \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-7}
+model & networks & false merge & false persist & false merge & false persist & ARI & excluded\\
+\midrule
+dot-product, one score (E9) & 77 & .105\,{\tiny$\pm$.027} & .007\,{\tiny$\pm$.002} & .023\,{\tiny$\pm$.010} & .002\,{\tiny$\pm$.002} & .791\,{\tiny$\pm$.085} & 23\\
+\midrule
+per-layer scores, $\lambda=0$ & 80 & .119\,{\tiny$\pm$.033} & .217\,{\tiny$\pm$.079} & .027\,{\tiny$\pm$.012} & .031\,{\tiny$\pm$.032} & .760\,{\tiny$\pm$.087} & 20\\
+per-layer scores, $\lambda=10^{-3}$ & 81 & .115\,{\tiny$\pm$.029} & .162\,{\tiny$\pm$.073} & .038\,{\tiny$\pm$.015} & .009\,{\tiny$\pm$.006} & .771\,{\tiny$\pm$.081} & 19\\
+per-layer scores, $\lambda=10^{-2}$ & 81 & .095\,{\tiny$\pm$.030} & .230\,{\tiny$\pm$.085} & .024\,{\tiny$\pm$.009} & .032\,{\tiny$\pm$.034} & .805\,{\tiny$\pm$.078} & 19\\
+per-layer scores, $\lambda=10^{-1}$ & 84 & .067\,{\tiny$\pm$.022} & .162\,{\tiny$\pm$.074} & .018\,{\tiny$\pm$.008} & .028\,{\tiny$\pm$.033} & .814\,{\tiny$\pm$.075} & 16\\
+\midrule
+lazy, $a=0.5$ & 53 & .182\,{\tiny$\pm$.068} & .024\,{\tiny$\pm$.008} & .097\,{\tiny$\pm$.070} & .003\,{\tiny$\pm$.001} & .757\,{\tiny$\pm$.103} & 47\\
+lazy, $a=0.25$ & 61 & .358\,{\tiny$\pm$.106} & .024\,{\tiny$\pm$.010} & .328\,{\tiny$\pm$.111} & .007\,{\tiny$\pm$.003} & .475\,{\tiny$\pm$.107} & 39\\
+orthogonal $W_V$ & 67 & .464\,{\tiny$\pm$.109} & .057\,{\tiny$\pm$.033} & .411\,{\tiny$\pm$.117} & .035\,{\tiny$\pm$.017} & .398\,{\tiny$\pm$.096} & 33\\
+free $W_V$ & 60 & .132\,{\tiny$\pm$.057} & .287\,{\tiny$\pm$.067} & .080\,{\tiny$\pm$.057} & .241\,{\tiny$\pm$.057} & .343\,{\tiny$\pm$.087} & 2 + 38\\
+lazy, free $W_V$ & 57 & .135\,{\tiny$\pm$.065} & .218\,{\tiny$\pm$.065} & .108\,{\tiny$\pm$.067} & .204\,{\tiny$\pm$.061} & .288\,{\tiny$\pm$.090} & 10 + 33\\
+residual & 50 & .514\,{\tiny$\pm$.116} & .009\,{\tiny$\pm$.018} & .486\,{\tiny$\pm$.124} & .036\,{\tiny$\pm$.030} & .232\,{\tiny$\pm$.110} & 4 + 46\\
+\bottomrule
+\end{tabular}

@@ -172,3 +172,13 @@ Thm 5 + Cor 1 + Prop 3 planted partitions (Task A).
   (slope ~15) when the directed margins are asymmetric (shift 1.5), flat when they are nearly symmetric (shift 0).
   This matches log(a_ik/a_ki) ~ (m_ki - m_ik) log t on the edges between clusters (summable flow).
 
+
+## E10/E11 full run (B1, C on seeds 0-4; HSE cluster, 7 Dec 2026)
+- 2000 networks trained (B 800, C 1200; type_d, 3 cores per job, B 2h10, C 2h57), 1000 selected and rerun to 4000 layers.
+- Edge-level errors (false merge = share of predicted merges that persist; false persist = share of predicted persists that merge)
+  are the honest metric: about half the cases have a one-cluster partition, where ARI is 0 or 1. Table: paper/tables/tab_scope.tex.
+- B (per-layer scores): at t1=20 as good as the single score (merge .018-.038, persist .009-.032 vs .023/.002); at t1=5 false
+  persist .16-.23 (vs .007): drift breaks one-sidedness until the score settles. Pilot's 6-8% false persist at t1=20 was seed noise.
+- C (value maps): lazy a=0.5 10% false merges, a=0.25 33% (rule runs ahead of slowed dynamics, ~40% unresolved); orth 41%;
+  residual 49% (46/100 diverge); free W_V errors both ways (8%/24%, 38/100 diverge). Paper: Remark 3 (value map = score
+  J_t = (V^t)^T J V^t), Sec. 9 paragraph "Layer-dependent scores and value maps (E10, E11)", appendix protocol + Table 10.

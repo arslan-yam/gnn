@@ -41,8 +41,8 @@ data/            data/README.md lists sources, sizes and SHA-256 of the real-gra
 | E6b/E7, dot product | `experiments.exp_train_qk` | Sec. 9 | `results/train_E6b_qk.json`, `longrange_E7_qk.json`, `results/qk_states/` |
 | E9, trained | `experiments.exp_learned trained` | Sec. 9 | `results/learned_trained.json` |
 | E8 | `experiments.exp_real predict / node / peptides / trained` | Sec. 8–9 | `results/real_E8_*.jsonl` |
-| B0, B1 (reviewer) | `experiments.exp_layerwise synthetic / train / analyze / summary` | Sec. 10 (Model scope) | `results/layerwise_*.json`, `layerwise_summary.{csv,md}`, `results/layerwise_states/` |
-| C0, C (reviewer) | `experiments.exp_value synthetic / train / analyze / summary` | Sec. 10 (Model scope) | `results/value_*.json`, `value_summary.{csv,md}`, `results/value_states/` |
+| E10 (B0, B1) | `experiments.exp_layerwise synthetic / train / analyze / summary` | Sec. 9, App. Table 10 | `results/layerwise_*.json`, `layerwise_summary.{csv,md}`, `results/layerwise_states/` |
+| E11 (C0, C) | `experiments.exp_value synthetic / train / analyze / summary` | Sec. 7 (Remark 3), Sec. 9, App. Table 10 | `results/value_*.json`, `value_summary.{csv,md}`, `results/value_states/` |
 | A (reviewer) | `E8_PEP_SEEDS=1,2 experiments.exp_real peptides` | App. Table 9 | `results/real_E8_peptides.jsonl` |
 
 `experiments.exp_train` is the first version of the CSBM sweep (E6). It is kept because E6b imports its data generator.

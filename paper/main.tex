@@ -65,7 +65,8 @@ The theory gives a cheap diagnostic: threshold the margins after a few layers. I
 layers and the final partition of noisy community graphs with ARI $\ge0.99$ for feature noise up to $\sigma=0.3$. A learned metric $W$ enters
 only through $z=Wh$, so the theory states which class distinctions a trained metric must place above the threshold. In trained dot-product
 networks that are near their limit the rule predicts the partition they converge to (ARI $0.97$); in the others it shows that the accuracy
-at the trained depth rests on a transient that further depth destroys. We do not propose a new architecture: trained cooled Gaussian networks stay
+at the trained depth rests on a transient that further depth destroys. The rule carries over to layer-dependent scores once they settle,
+but not to learned value maps or residual connections. We do not propose a new architecture: trained cooled Gaussian networks stay
 within $0.006$ of an MLP at every depth, but residual and normalised baselines beat them where propagation helps.
 \end{abstract}
 
@@ -122,7 +123,7 @@ random five-layer chains. On noisy contextual SBMs the threshold-graph rule reco
 to $\sigma=0.3$, including fragmentation into $\approx7$ clusters. With a learned metric, the theory states which class
 distinctions survive depth.
 \item \textbf{Trained networks} (\cref{sec:downstream}). We train cooled Gaussian and dot-product networks against ten baselines on five
-synthetic tasks and two real graphs, and rerun 150 trained dot-product networks to 4000 layers. A trained network is either near its limiting
+synthetic tasks and two real graphs, and rerun 150 trained dot-product networks to 4000 layers, and 1000 more with per-layer scores or value maps. A trained network is either near its limiting
 partition, which the directed rule predicts after a few layers, or in a transient whose accuracy further depth destroys.
 \end{itemize}
 
@@ -585,6 +586,17 @@ block-mean margin is only a rough guide: at $\nu=2$ it is $0.51$, below $\kappa^
 oscillates, as expected for $J_s\succ0$: the largest change in the last layer is $4\cdot10^{-4}$. \Cref{sec:downstream} tests the rule on trained
 dot-product networks.
 
+\begin{remark}[a value map is a layer-dependent score]\label{rem:value}
+Let every layer apply a fixed invertible value map $V$, $z_i(t+1)=V\sum_{j\in N[i]}\alpha_{ij}(t)z_j(t)$, with $\alpha$ from \eqref{eq:qk}.
+The weights act on nodes and $V$ on features, so $y_i(t)=V^{-t}z_i(t)$ satisfies $y_i(t+1)=\sum_j\alpha_{ij}(t)y_j(t)$, and $\alpha$ is the
+attention of the layer-dependent score $f_t(x,y)=x^\top J_ty-\frac12y^\top\Omega_ty+b_t^\top y$ with $J_t=(V^t)^\top JV^t$,
+$\Omega_t=(V^t)^\top\Omega V^t$ and $b_t=(V^t)^\top b$. For $V=wI$ and $b=0$ this is the score $f$ with inverse temperature
+$w^{2t}\log s_t$ in place of $\log s_t$. With $w<1$ it tends to $0$, the weights become uniform and every component merges; with $w>1$
+it grows geometrically, faster than any logarithmic schedule, and the features freeze earlier. An orthogonal $V$ preserves distances, but
+$J_t$ keeps rotating unless $V$ commutes with $J$ and $\Omega$, so the margins never settle. The rules of this section then hold only when
+the score is close to invariant under $V$, for example $J\approx2I$. A residual layer $z_i\mapsto z_i+V\sum_j\alpha_{ij}z_j$ is not of this form.
+\end{remark}
+
 %=====================================================================
 \section{Predicting clusters}\label{sec:prediction}
 %=====================================================================
@@ -764,6 +776,27 @@ largest change in the last layer is $4\cdot10^{-5}$. \Cref{prop:oscillation} is 
 reach one. A trained network at depth $K$ is thus either near its limiting partition, which the directed rule predicts after a few
 layers, or in a transient whose accuracy the limit does not keep.
 
+\paragraph{Layer-dependent scores and value maps (E10, E11).} Two extensions of the dot-product network test how far the rule
+carries beyond \cref{eq:qk} (\cref{tab:scope}; protocol in \cref{app:exp}). Both use the same five tasks, $K\in\{8,16,32,64\}$ and five seeds, and
+every network is rerun for 4000 layers, repeating its last layer after $K$. In E10 every layer has its own $W_Q^{(l)}$ and $W_K^{(l)}$, with a
+penalty $\lambda$ on the change between layers; the largest relative change $\|J^{(l+1)}-J^{(l)}\|_F/\|J^{(l)}\|_F$ has median $0.35$ at
+$\lambda=0$ and $0.08$ at $\lambda=10^{-1}$. Applied after $t_1=20$ layers with the score of layer $t_1$, the directed rule is as accurate as
+for a single score at every $\lambda$: of the edges it predicts to merge, $1.8$--$3.8\%$ persist, and of those it predicts to persist,
+$0.9$--$3.2\%$ merge, against $2.3\%$ and $0.2\%$. Earlier, while the score still changes, it loses its one-sidedness: at $t_1=5$, $16$--$23\%$ of the edges it predicts to
+persist merge later, against $0.7\%$ for a single score. On the contextual SBM of E9 a fresh random perturbation of size $\eta(t+1)^{-p}$ in
+every layer leaves the rule intact for $\eta\le0.3$ even without decay ($p=0$; ARI $0.78$--$1.00$ at $t_1=20$, against $0.85$--$0.99$
+unperturbed), while for $\eta=1$ it fails without decay (ARI $0.20$--$0.29$) and recovers for $p\ge\frac12$ ($0.85$--$1.00$). The rule
+therefore needs the score to settle, not to be constant.
+
+E11 adds a value map $W_V$ shared by all layers. \Cref{rem:value} predicts the synthetic results: with $W_V=wI$ every run on the SBM ends
+in one cluster for $w<1$; an orthogonal $W_V$ leaves the rule intact when $J=2I+0.3\,G/\|G\|_2$ is close to invariant (ARI
+$0.96$--$0.995$ at $t_1=20$); and a non-orthogonal $W_V=I+\eta\,G'/\|G'\|_2$, with an independent Gaussian $G'$, breaks it already at $\eta=0.03$ (ARI $0.23$--$0.29$). In trained
+networks the learned score is far from invariant, and the rule fails: with an orthogonal $W_V$, $41\%$ of the edges it predicts to merge
+persist, and with a free $W_V$ errors go both ways ($8\%$ and $24\%$) and 38 of 100 networks diverge. A residual layer, outside
+\cref{rem:value}, keeps blocks apart that the rule merges ($49\%$ of predicted merges persist; 46 of 100 diverge). A lazy layer $z\mapsto(1-a)z+a\,\mathrm{Att}(z)z$
+only slows the dynamics: its errors stay one-sided, but at a fixed $t_1$ the rule runs ahead of it ($10\%$ of predicted merges persist at $a=0.5$, $33\%$ at $a=0.25$), and
+about $40\%$ of these networks have not resolved their partition after 4000 layers.
+
 \paragraph{Real graphs (E8).} We train the Gaussian networks and the ten baselines on Roman-empire and Amazon-ratings with $K\in\{2,4,8,16,32\}$ and width 64, on
 three of the ten official splits, with the learning rate tuned per model and depth on split 0 (\cref{tab:train-e8}). Roman-empire repeats
 the heterophilous CSBM. The cooled network freezes, ending with $21{,}500$--$22{,}200$ clusters on $22{,}662$ nodes, and holds the MLP
@@ -800,7 +833,9 @@ sufficient conditions.
 
 \paragraph{Model scope.} \Cref{eq:model} has no value matrix, nonlinearity, residual connection or multiple heads. \Cref{rem:metric} covers
 a fixed learned metric and \cref{sec:learned} a fixed quadratic query--key score. A layer-dependent score changes the margins layer by layer,
-and our rules then apply only between changes. For learned scores the exact theory is for two blocks; on general graphs we have only the
+and our rules then apply only between changes; in trained networks the directed rule still predicts the partition once the score settles
+(E10). \Cref{rem:value} turns a fixed value map into such a score, but one that keeps changing unless the map is close to an isometry
+that leaves the score invariant; value maps and residual connections in trained networks break the rule (E11). For learned scores the exact theory is for two blocks; on general graphs we have only the
 separation result of \cref{prop:separation}, and whether \cref{prop:dichotomy} extends to scores with $J_s\succ0$ is open. Logarithmic cooling is a modelling choice that makes the threshold finite and nontrivial. We do not claim that it is the best
 schedule for training.
 

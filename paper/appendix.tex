@@ -682,6 +682,21 @@ learning rate $10^{-3}$ with a cosine schedule, no weight decay, dropout $0.1$, 
 saved cooled Gaussian network (both learning rates on split 0, and splits 1 and 2) is rerun from its input states $Wx/\sqrt c$ for 4000
 layers at $t_0=11$; the threshold-graph rule uses $\kappa(11+t_1)$ with $t_1\in\{0,K\}$.
 
+\paragraph{E10, E11 (per-layer scores, value maps).} \emph{Synthetic:} the contextual SBM of E9 ($4\times150$ nodes, $\sigma=0.3$,
+shift $\nu\in\{0,1.5\}$, $t_0=|V|+2$, five seeds, 4000 layers) with $J=2I+0.3\,G/\|G\|_2$. E10 uses $J_t=J+2\eta(t+1)^{-p}H_t$ with a fresh
+standard Gaussian $H_t$ in every layer, $\eta\in\{0.1,0.3,1\}$, $p\in\{0,\frac12,1,2\}$; E11 uses fixed value maps (orthogonal, $I+\eta G'/\|G'\|_2$
+with $\eta\in\{0.03,0.1,0.3\}$, $wI$ with $w\in\{0.98,0.995,1,1.005,1.02\}$, lazy and residual layers); for $wI$ the partition is read from
+$z_t/w^t$. \emph{Training:} the protocol of the cooled dot-product network (E6b/E7 tasks, $K\in\{8,16,32,64\}$, seeds 0--4, the better of the
+default and cold-start grids on validation). E10 gives every layer its own $W_Q^{(l)},W_K^{(l)}$, all initialised at $I$, and adds
+$\lambda\sum_l(\|W_Q^{(l+1)}-W_Q^{(l)}\|_F^2+\|W_K^{(l+1)}-W_K^{(l)}\|_F^2)$ to the loss, $\lambda\in\{0,10^{-3},10^{-2},10^{-1}\}$. E11 shares one $W_V$
+across layers: $z\leftarrow\mathrm{Att}(z)zW_V^\top$ with orthogonal (parametrised) or free $W_V$ initialised at $I$; lazy
+$z\leftarrow(1-a)z+a\,\mathrm{Att}(z)z$ with $a\in\{0.25,0.5\}$, also with a free $W_V$ ($a=0.5$); and residual $z\leftarrow z+\mathrm{Att}(z)zW_V^\top$ with
+$W_V$ initialised at $0$. \emph{Analysis:} every network is rerun from its input states for 4000 layers at $t_0=11$ with its own update rule,
+repeating the last layer after $K$; the threshold-graph rule uses $\kappa(11+t_1)$ and, in E10, the score of layer $t_1$. With a value map the
+scale of the features changes with depth, so edges shorter than $10^{-6}$ times the final feature scale count as merged; runs whose features
+exceed $10^{150}$ stop and count as diverged. Of the 2000 trained networks (both grids), the 1000 selected ones are analysed, 400 in E10
+and 600 in E11.
+
 \paragraph{E6b/E7 (training): data.} The CSBMs have 3 classes of 150 nodes and features in $\R^{16}$: class means in random directions with
 norm $\mu/\sqrt2$, plus $\mathcal N(0,\sigma^2I)$ noise. Homophilous clean: $p_{\rm in}=0.05$, $p_{\rm out}=0.005$, $\mu=3$, $\sigma=0.25$;
 homophilous noisy: the same graph with $\mu=1.5$, $\sigma=1$; heterophilous: $p_{\rm in}=0.005$, $p_{\rm out}=0.04$, $\mu=3$, $\sigma=1$. The
@@ -743,4 +758,14 @@ rate per (model, depth) on validation accuracy, and splits 1 and 2 reuse it. Bol
 \caption{Test average precision on Peptides-func (E8): mean $\pm$ 1.96 standard errors over three seeds, 30 epochs, protocol in
 \cref{app:exp}. Bold marks the best mean in each column.}
 \label{tab:train-e8-pep}
+\end{table}
+
+\begin{table}[p]
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\input{tables/tab_scope}
+\caption{The directed rule on trained networks with per-layer scores (E10) and value maps (E11), against the partition after 4000 layers.
+False merge: share of the edges the rule predicts to merge that persist; false persist: share of the edges it predicts to persist that merge.
+Mean $\pm$ 1.96 standard errors over networks (five tasks, $K\in\{8,16,32,64\}$, five seeds). Excluded: networks unresolved after 4000
+layers, plus those that diverge. The first row is the single-score network of \cref{sec:downstream}.}
+\label{tab:scope}
 \end{table}
